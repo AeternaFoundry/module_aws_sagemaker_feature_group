@@ -112,6 +112,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.sagemaker_feature_groups : (
+        alltrue([for item in v.feature_definition : (item.feature_name == null || ((length(item.feature_name) >= 1 && length(item.feature_name) <= 64) && (can(regex("^[0-9A-Za-z]([-_]*[0-9A-Za-z]){0,63}", item.feature_name)))))])
+      )
+    ])
+    error_message = "all of: must be between 1 and 64 characters; Must start and end with an alphanumeric character and Can only contains alphanumeric characters, hyphens, underscores. Spaces are not allowed. (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sagemaker_feature_groups : (
         alltrue([for item in v.feature_definition : (item.collection_config == null || (item.collection_config.vector_config == null || (item.collection_config.vector_config.dimension == null || (item.collection_config.vector_config.dimension >= 1 && item.collection_config.vector_config.dimension <= 8192))))])
       )
     ])
@@ -149,6 +157,6 @@ EOT
     ])
     error_message = "must be between 0 and 10000000"
   }
-  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
